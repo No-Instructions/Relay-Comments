@@ -1636,6 +1636,18 @@ export default class RelayCommentsPlugin
 			new Notice("The commented text changed; select it again.");
 			return;
 		}
+		// The editor's document can be replaced without telling the draft, for
+		// example by switching away from the note and back; its offsets then
+		// point into text the reviewer never selected.
+		if (
+			nativeHighlight
+				? nativeHighlight.text !== draft.selectedText
+				: draft.from !== draft.to &&
+					documentText.slice(draft.from, draft.to) !== draft.selectedText
+		) {
+			new Notice("The commented text changed; select it again.");
+			return;
+		}
 		// A rewrite of the note while the draft was open can leave its passage
 		// spanning other markup, which CriticMarkup can't nest. Keep the draft
 		// and its text so the reviewer can select the passage again.
